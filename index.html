@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Rocky Image Search - Discover beautiful images from around the world.">
+
+    <title>Rocky Image Search Engine</title>
+
+    <!-- Apply saved or system theme before render to avoid flash -->
+    <script>
+        (function () {
+            try {
+                const saved = localStorage.getItem("theme");
+                const prefersDark = window.matchMedia &&
+                    window.matchMedia("(prefers-color-scheme: dark)").matches;
+                if (saved === "dark" || (!saved && prefersDark)) {
+                    document.documentElement.classList.add("dark-mode");
+                }
+            } catch (e) {
+                // Ignore storage access errors
+            }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+
+        <div class="header-top">
+            <div class="brand">
+                <h1>Rocky Image Search</h1>
+                <p>Discover beautiful high-resolution images from around the world.</p>
+            </div>
+
+            <!-- Dark / Light Mode Toggle -->
+            <button
+                id="theme-toggle"
+                class="theme-toggle"
+                type="button"
+                aria-label="Switch to dark mode"
+                aria-pressed="false"
+            >
+                <span class="theme-icon-wrap" aria-hidden="true">
+                    <!-- Moon icon (shown in light mode) -->
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <!-- Sun icon (shown in dark mode) -->
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </span>
+                <span id="theme-text">Dark Mode</span>
+            </button>
+        </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <!-- SEARCH SECTION -->
+        <section class="search-section" aria-label="Search images">
+
+            <form id="search-form">
+
+                <label for="search-input" class="sr-only">
+                    Search images
+                </label>
+
+                <span class="search-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </span>
+
+                <input
+                    type="search"
+                    id="search-input"
+                    placeholder="Search for mountains, cars, coffee, space..."
+                    autocomplete="off"
+                    required
+                >
+
+                <button type="submit" id="search-btn">
+                    Search
+                </button>
+
+            </form>
+
+            <!-- FILTERS BAR -->
+            <div class="filters-bar" aria-label="Search filters">
+                <label class="filter-group">
+                    <span>Type</span>
+                    <select id="filter-type">
+                        <option value="photo">Photos</option>
+                        <option value="illustration">Illustrations</option>
+                        <option value="vector">Vectors</option>
+                        <option value="all">All</option>
+                    </select>
+                </label>
+
+                <label class="filter-group">
+                    <span>Orientation</span>
+                    <select id="filter-orientation">
+                        <option value="all">Any</option>
+                        <option value="horizontal">Landscape</option>
+                        <option value="vertical">Portrait</option>
+                    </select>
+                </label>
+
+                <label class="filter-group">
+                    <span>Sort</span>
+                    <select id="filter-order">
+                        <option value="popular">Popular</option>
+                        <option value="latest">Latest</option>
+                    </select>
+                </label>
+            </div>
+
+            <!-- QUICK CATEGORY SUGGESTIONS -->
+            <div class="quick-tags" aria-label="Popular search suggestions">
+                <button type="button" class="tag-btn" data-query="nature">Nature</button>
+                <button type="button" class="tag-btn" data-query="technology">Technology</button>
+                <button type="button" class="tag-btn" data-query="architecture">Architecture</button>
+                <button type="button" class="tag-btn" data-query="animals">Animals</button>
+                <button type="button" class="tag-btn" data-query="space">Space</button>
+                <button type="button" class="tag-btn" data-query="travel">Travel</button>
+                <button type="button" class="tag-btn" data-query="food">Food</button>
+            </div>
+
+        </section>
+
+
+        <!-- SEARCH MESSAGE -->
+        <p
+            id="search-message"
+            role="status"
+            aria-live="polite"
+        >
+            Enter a keyword or pick a category to explore images.
+        </p>
+
+
+        <!-- LOADING INDICATOR -->
+        <div
+            id="loader"
+            class="loader-container"
+            hidden
+            role="status"
+            aria-live="polite"
+        >
+
+            <div class="spinner"></div>
+
+            <p>Searching for beautiful images...</p>
+
+        </div>
+
+
+        <!-- IMAGE GALLERY -->
+        <section class="gallery-section">
+
+            <div
+                id="image-results"
+                class="image-gallery"
+                aria-label="Image search results"
+            >
+
+                <!-- Images will appear here dynamically -->
+
+            </div>
+
+            <button
+                id="load-more-btn"
+                type="button"
+                hidden
+            >
+                Load More Images
+            </button>
+
+        </section>
+
+    </main>
+
+
+    <!-- SCROLL TO TOP BUTTON -->
+    <button
+        id="scroll-top-btn"
+        class="scroll-top-btn"
+        type="button"
+        aria-label="Scroll back to top"
+        hidden
+    >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+    </button>
+
+
+    <!-- IMAGE PREVIEW MODAL -->
+    <dialog id="image-modal" class="image-modal" aria-labelledby="preview-photographer">
+
+        <div class="modal-content">
+
+            <button
+                id="close-modal"
+                type="button"
+                aria-label="Close preview"
+            >
+                &times;
+            </button>
+
+            <div class="modal-image-wrap">
+                <div id="modal-loader" class="spinner modal-spinner" hidden></div>
+                <img
+                    id="preview-image"
+                    alt="Selected image preview"
+                >
+            </div>
+
+            <div class="modal-meta">
+                <p id="preview-photographer"></p>
+                <p id="preview-stats"></p>
+                <p id="preview-tags"></p>
+            </div>
+
+            <div class="modal-actions">
+                <button id="download-image" type="button">
+                    Download Image
+                </button>
+
+                <a
+                    id="original-image-link"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    View on Pixabay
+                </a>
+            </div>
+
+            <p id="download-status" role="status" aria-live="polite"></p>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- IMAGE UPLOAD SECTION (ready for future implementation) -->
+
+
+    <!-- JAVASCRIPT -->
+    <script src="index.js" defer></script>
+
+</body>
+</html>
